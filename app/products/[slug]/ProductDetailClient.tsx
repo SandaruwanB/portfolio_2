@@ -6,6 +6,7 @@ import Footer from "../../components/Footer";
 import { 
   ArrowLeft, 
   ArrowRight, 
+  ArrowUpRight,
   ExternalLink, 
   GitHub, 
   Check, 
@@ -306,6 +307,47 @@ export default function ProductDetailClient({
                   </div>
                 </div>
               </ScrollReveal>
+
+              {(product.userGuide?.trim() ||
+                product.privacyPolicy?.trim() ||
+                product.termsAndConditions?.trim()) && (
+                <ScrollReveal delay={140}>
+                  <div className="p-6 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 space-y-3">
+                    <h3 className="text-xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
+                      Documentation &amp; Legal
+                    </h3>
+                    <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                      {product.userGuide?.trim() && (
+                        <Link
+                          href={`/products/${slug}/guide`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>User Guide</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                      {product.privacyPolicy?.trim() && (
+                        <Link
+                          href={`/products/${slug}/privacy`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>Privacy Policy</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                      {product.termsAndConditions?.trim() && (
+                        <Link
+                          href={`/products/${slug}/terms`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>Terms &amp; Conditions</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              )}
             </div>
 
           </div>

@@ -27,6 +27,10 @@ service cloud.firestore {
     //   - status: string (optional, 0-100 chars) - Release status or version
     //   - demoUrl: string (optional, 0-2000 chars) - Live demo URL or relative path
     //   - repoUrl: string (optional, 0-2000 chars) - Repository URL or relative path
+    //   - content: string (optional, 0-100000 chars) - Markdown product details / technical specification
+    //   - userGuide: string (optional, 0-100000 chars) - Markdown user guide / guidelines
+    //   - privacyPolicy: string (optional, 0-100000 chars) - Markdown privacy policy
+    //   - termsAndConditions: string (optional, 0-100000 chars) - Markdown terms & conditions
     //   - order: number (optional, >= 0 and <= 100000) - Sorting index
     //   - createdAt: number (optional, > 0, immutable) - Creation timestamp in ms
     //   - updatedAt: number (optional, > 0) - Modification timestamp in ms
@@ -56,6 +60,21 @@ service cloud.firestore {
     //   - message: string (required, 1-5000 chars, immutable) - Contact message body
     //   - read: bool (required, must be false on create) - Admin read/unread status flag
     //   - createdAt: timestamp (required, must equal request.time on create, immutable) - Server submission timestamp
+    //
+    // Collection: analytics
+    // Document ID: {dateKey} (YYYY-MM-DD date string, e.g. "2026-12-16")
+    // Fields:
+    //   - date: string (required, must match {dateKey} and YYYY-MM-DD format, immutable) - UTC/local date key
+    //   - views: int (required, must be 1 on create, monotonic +1 increment on update) - Daily page view count
+    //   - uniqueVisitors: int (required, 0 or 1 on create, +0 or +1 on update) - Daily unique visitor count
+    //   - updatedAt: timestamp (required, must equal request.time) - Server update timestamp
+    //
+    // Collection: page_stats
+    // Document ID: {pageId} (1-120 chars, e.g. "home", "products", "products__telemetry-engine")
+    // Fields:
+    //   - path: string (required, 1-200 chars, must start with "/", immutable) - Normalized route path
+    //   - views: int (required, must be 1 on create, monotonic +1 increment on update) - Cumulative page view count
+    //   - updatedAt: timestamp (required, must equal request.time) - Server update timestamp
     //
     // ===============================================================
 
@@ -145,6 +164,7 @@ service cloud.firestore {
                'features', 'metrics', 'stack', 'imageUrl',
                'platform', 'pricingType', 'priceLabel', 'status',
                'demoUrl', 'repoUrl',
+               'content', 'userGuide', 'privacyPolicy', 'termsAndConditions',
                'order', 'createdAt', 'updatedAt'
              ]) &&
              data.id is string &&
@@ -165,6 +185,10 @@ service cloud.firestore {
              isValidOptionalString(data, 'status', 0, 100) &&
              isValidOptionalUrl(data, 'demoUrl', 2000) &&
              isValidOptionalUrl(data, 'repoUrl', 2000) &&
+             isValidOptionalString(data, 'content', 0, 100000) &&
+             isValidOptionalString(data, 'userGuide', 0, 100000) &&
+             isValidOptionalString(data, 'privacyPolicy', 0, 100000) &&
+             isValidOptionalString(data, 'termsAndConditions', 0, 100000) &&
              isValidOptionalNumber(data, 'order') &&
              isValidOptionalTimestampNumber(data, 'createdAt') &&
              isValidOptionalTimestampNumber(data, 'updatedAt');
@@ -206,6 +230,37 @@ service cloud.firestore {
              validStringLength(data, 'message', 1, 5000) &&
              data.read is bool &&
              data.createdAt is timestamp;
+    }
+
+    // Validate incoming daily analytics counter schema
+    function isValidAnalyticsDay(data, dateKey) {
+      let allowedFields = ['date', 'views', 'uniqueVisitors', 'updatedAt'];
+      return dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             hasRequiredFields(data, allowedFields) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             data.date is string &&
+             data.date == dateKey &&
+             data.views is int &&
+             data.views >= 1 &&
+             data.uniqueVisitors is int &&
+             data.uniqueVisitors >= 0 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
+    }
+
+    // Validate incoming per-page view counter schema
+    function isValidPageStat(data, pageId) {
+      let allowedFields = ['path', 'views', 'updatedAt'];
+      return pageId.size() >= 1 &&
+             pageId.size() <= 120 &&
+             hasRequiredFields(data, allowedFields) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             validStringLength(data, 'path', 1, 200) &&
+             data.path.matches('^/.*') &&
+             data.views is int &&
+             data.views >= 1 &&
+             data.updatedAt is timestamp &&
+             data.updatedAt == request.time;
     }
 
     // ===============================================================
@@ -274,7 +329,47 @@ service cloud.firestore {
       allow delete: if isAuthenticated();
     }
 
-    // 4. Default deny rule for all other document paths and collections
+    // 4. Analytics Collection (Daily Traffic Counters)
+    match /analytics/{dateKey} {
+      // Only authenticated admin users can read/list daily analytics
+      allow read: if isAuthenticated();
+
+      // Public (unauthenticated or authenticated) visitors can initialize a daily counter document
+      allow create: if isValidAnalyticsDay(request.resource.data, dateKey) &&
+                       request.resource.data.views == 1 &&
+                       (request.resource.data.uniqueVisitors == 0 ||
+                        request.resource.data.uniqueVisitors == 1);
+
+      // Public visitors can only monotonically increment views (+1) and uniqueVisitors (+0 or +1); date is immutable
+      allow update: if isValidAnalyticsDay(request.resource.data, dateKey) &&
+                       request.resource.data.date == resource.data.date &&
+                       request.resource.data.views == resource.data.views + 1 &&
+                       (request.resource.data.uniqueVisitors == resource.data.uniqueVisitors ||
+                        request.resource.data.uniqueVisitors == resource.data.uniqueVisitors + 1);
+
+      // Only authenticated admin users can delete daily analytics documents
+      allow delete: if isAuthenticated();
+    }
+
+    // 5. Page Stats Collection (Per-Page View Counters)
+    match /page_stats/{pageId} {
+      // Only authenticated admin users can read/list per-page stats
+      allow read: if isAuthenticated();
+
+      // Public (unauthenticated or authenticated) visitors can initialize a page counter document
+      allow create: if isValidPageStat(request.resource.data, pageId) &&
+                       request.resource.data.views == 1;
+
+      // Public visitors can only monotonically increment views (+1); path is immutable
+      allow update: if isValidPageStat(request.resource.data, pageId) &&
+                       request.resource.data.path == resource.data.path &&
+                       request.resource.data.views == resource.data.views + 1;
+
+      // Only authenticated admin users can delete per-page stats documents
+      allow delete: if isAuthenticated();
+    }
+
+    // 6. Default deny rule for all other document paths and collections
     match /{document=**} {
       allow read, write: if false;
     }

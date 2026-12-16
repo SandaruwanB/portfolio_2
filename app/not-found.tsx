@@ -4,38 +4,47 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import ProductDetailClient from "./products/[slug]/ProductDetailClient";
+import ProductDocClient, { ProductDocType } from "./products/[slug]/[doc]/ProductDocClient";
 import BlogDetailClient from "./blog/[slug]/BlogDetailClient";
+
+type DynamicRoute =
+  | { type: "product"; slug: string }
+  | { type: "product-doc"; slug: string; docType: ProductDocType }
+  | { type: "blog"; slug: string };
+
+function matchDynamicRoute(path: string): DynamicRoute | null {
+  const productDocMatch = path.match(/^\/products\/([^/]+)\/(privacy|terms|guide)\/?$/);
+  if (productDocMatch?.[1] && productDocMatch?.[2]) {
+    return {
+      type: "product-doc",
+      slug: productDocMatch[1],
+      docType: productDocMatch[2] as ProductDocType,
+    };
+  }
+  const productMatch = path.match(/^\/products\/([^/]+)\/?$/);
+  if (productMatch?.[1]) return { type: "product", slug: productMatch[1] };
+  const blogMatch = path.match(/^\/blog\/([^/]+)\/?$/);
+  if (blogMatch?.[1]) return { type: "blog", slug: blogMatch[1] };
+  return null;
+}
 
 export default function NotFound() {
   const [mounted, setMounted] = useState(false);
-  const [dynamicRoute, setDynamicRoute] = useState<{
-    type: "product" | "blog";
-    slug: string;
-  } | null>(() => {
+  const [dynamicRoute, setDynamicRoute] = useState<DynamicRoute | null>(() => {
     if (typeof window !== "undefined") {
-      const path = window.location.pathname;
-      const productMatch = path.match(/^\/products\/([^/]+)/);
-      if (productMatch?.[1]) return { type: "product", slug: productMatch[1] };
-      const blogMatch = path.match(/^\/blog\/([^/]+)/);
-      if (blogMatch?.[1]) return { type: "blog", slug: blogMatch[1] };
+      return matchDynamicRoute(window.location.pathname);
     }
     return null;
   });
 
   useEffect(() => {
     setMounted(true);
-    const path = window.location.pathname;
-    const productMatch = path.match(/^\/products\/([^/]+)/);
-    if (productMatch?.[1]) {
-      setDynamicRoute({ type: "product", slug: productMatch[1] });
-      return;
-    }
-    const blogMatch = path.match(/^\/blog\/([^/]+)/);
-    if (blogMatch?.[1]) {
-      setDynamicRoute({ type: "blog", slug: blogMatch[1] });
-      return;
-    }
+    setDynamicRoute(matchDynamicRoute(window.location.pathname));
   }, []);
+
+  if (dynamicRoute?.type === "product-doc") {
+    return <ProductDocClient slug={dynamicRoute.slug} docType={dynamicRoute.docType} />;
+  }
 
   if (dynamicRoute?.type === "product") {
     return <ProductDetailClient slug={dynamicRoute.slug} />;

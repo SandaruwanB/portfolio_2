@@ -5,6 +5,7 @@ import ProjectIdxBackground from "./components/ProjectIdxBackground";
 import ScrollProgressBar from "./components/ScrollProgressBar";
 import NavigationProgressBar from "./components/NavigationProgressBar";
 import Navbar from "./components/Navbar";
+import AnalyticsTracker from "./components/AnalyticsTracker";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -90,6 +91,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 min-h-screen antialiased transition-colors duration-200 relative"
       >
+        <AnalyticsTracker />
         <NavigationProgressBar />
         <ScrollProgressBar />
         <ProjectIdxBackground />

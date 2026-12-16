@@ -14,7 +14,7 @@ import {
   GitHub,
 } from "../components/Icons";
 import ScrollReveal from "../components/ScrollReveal";
-import { Product } from "../lib/types";
+import { Product, SYSTEM_PLATFORMS } from "../lib/types";
 import { defaultProducts } from "../lib/defaultData";
 import { subscribeToProducts } from "../lib/firestoreService";
 import { normalizeImageUrl } from "../lib/imageUtils";
@@ -76,16 +76,30 @@ export default function ProductsPage() {
     });
   }, [products]);
 
-  // Only show platform tabs that actually have products (plus "All")
+  // Show only categories that currently have products, preserving standard ordering
   const availablePlatforms = useMemo(() => {
     const counts = new Map<string, number>();
     enrichedProducts.forEach((p) => {
       const plat = p.platform || "Backend & Systems";
       counts.set(plat, (counts.get(plat) || 0) + 1);
     });
+
+    const ordered = Array.from(new Set<string>([...SYSTEM_PLATFORMS, ...counts.keys()])).filter(
+      (id) => (counts.get(id) || 0) > 0
+    );
+
     return [
-      { id: "All", count: enrichedProducts.length },
-      ...Array.from(counts.entries()).map(([id, count]) => ({ id, count })),
+      { id: "All", label: "All", count: enrichedProducts.length },
+      ...ordered.map((id) => ({
+        id,
+        label: id === "Web App" ? "Web Apps"
+          : id === "Android App" ? "Android Apps"
+          : id === "iOS App" ? "iOS Apps"
+          : id === "Desktop App" ? "Desktop Apps"
+          : id === "Mobile App" ? "Mobile Apps"
+          : id,
+        count: counts.get(id) || 0,
+      })),
     ];
   }, [enrichedProducts]);
 
@@ -182,14 +196,16 @@ export default function ProductsPage() {
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-900"
                     }`}
                   >
-                    <span>{plat.id}</span>
-                    <span
-                      className={`text-[10px] font-mono ${
-                        active ? "opacity-75" : "text-zinc-400 dark:text-zinc-500"
-                      }`}
-                    >
-                      {plat.count}
-                    </span>
+                    <span>{plat.label}</span>
+                    {plat.count > 0 && (
+                      <span
+                        className={`text-[10px] font-mono ${
+                          active ? "opacity-75" : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      >
+                        {plat.count}
+                      </span>
+                    )}
                   </button>
                 );
               })}
