@@ -9,8 +9,36 @@ import Footer from "./components/Footer";
 import JsonLd from "./components/JsonLd";
 
 export const metadata: Metadata = {
+  title: "Sandaruwan Bandara (Sandaru) – Principal Software Engineer & Software Architect",
+  description:
+    "Portfolio of Sandaruwan Bandara (Sandaru), a Principal Software Engineer and Software Architect building offline-first mobile apps (fineX), modular enterprise ERP platforms, and Odoo developer tools.",
   alternates: {
-    canonical: "https://sandaruwanbandara.dev/",
+    canonical: "https://sandaruwanbandara.dev",
+  },
+  openGraph: {
+    title: "Sandaruwan Bandara (Sandaru) – Principal Software Engineer & Software Architect",
+    description:
+      "Portfolio of Sandaruwan Bandara (Sandaru), a Principal Software Engineer and Software Architect building offline-first mobile apps (fineX), modular enterprise ERP platforms, and Odoo developer tools.",
+    url: "https://sandaruwanbandara.dev",
+    type: "profile",
+    firstName: "Sandaruwan",
+    lastName: "Bandara",
+    username: "Sandaru",
+    images: [
+      {
+        url: "/images/og-cover.png",
+        width: 1200,
+        height: 630,
+        alt: "Sandaruwan Bandara (Sandaru) – Principal Software Engineer & Software Architect",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sandaruwan Bandara (Sandaru) – Principal Software Engineer & Software Architect",
+    description:
+      "Portfolio of Sandaruwan Bandara (Sandaru), a Principal Software Engineer and Software Architect building offline-first mobile apps (fineX), modular enterprise ERP platforms, and Odoo developer tools.",
+    images: ["/images/og-cover.png"],
   },
 };
 

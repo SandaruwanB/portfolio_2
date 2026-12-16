@@ -22,7 +22,7 @@ export default function Hero() {
           {/* Left: Personal Identity First */}
           <div className="lg:col-span-7 z-20 space-y-4 text-left">
             <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              Software Engineer &amp; Systems Architect
+              Principal Software Engineer &amp; Software Architect
             </div>
 
             <div className="space-y-3.5">
@@ -30,7 +30,7 @@ export default function Hero() {
                 Sandaruwan Bandara
               </h1>
               <p className="text-base sm:text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-xl font-normal">
-                I build backend systems, ERPs, and full-stack applications. Most of my day-to-day work focuses on scalable system design, business automation, and IoT integrations.
+                Hi, I&apos;m Sandaru. I build backend systems, ERPs, and full-stack applications. Most of my day-to-day work focuses on scalable system design, business automation, and IoT integrations.
               </p>
               <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-lg">
                 I like solving real performance problems, cleaning up messy legacy codebases, and shipping practical software that businesses can rely on.
