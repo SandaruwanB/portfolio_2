@@ -16,11 +16,11 @@ const specialties = [
 
 export default function Hero() {
   return (
-    <section className="relative pt-24 pb-10 sm:pt-28 sm:pb-12 overflow-hidden">
+    <section className="relative pt-20 pb-8 sm:pt-24 sm:pb-10 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Left: Personal Identity First */}
-          <div className="lg:col-span-7 z-20 space-y-5 text-left">
+          <div className="lg:col-span-7 z-20 space-y-4 text-left">
             <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
               Software Engineer &amp; Systems Architect
             </div>
@@ -111,7 +111,7 @@ export default function Hero() {
         </div>
 
         {/* Clean, Single-Line Horizontally Scrollable Specialties Strip */}
-        <div className="mt-8 pt-5 border-t border-zinc-200/80 dark:border-zinc-800/80">
+        <div className="mt-6 pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
           <div className="relative min-w-0">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 pr-6">
               {specialties.map((item) => (

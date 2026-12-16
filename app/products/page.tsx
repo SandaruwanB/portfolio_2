@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Footer from "../components/Footer";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   Search,
   X,
@@ -162,10 +161,10 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-24 pb-16 sm:pt-32 sm:pb-20">
+      <main className="flex-1 pt-20 pb-12 sm:pt-24 sm:pb-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6" ref={catalogTopRef}>
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
             <div className="max-w-2xl">
               <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
                 Systems
@@ -448,7 +447,7 @@ export default function ProductsPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-2 font-mono text-xs">
+            <div className="mt-6 flex items-center justify-center gap-2 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
@@ -486,17 +485,6 @@ export default function ProductsPage() {
             </div>
           )}
 
-          {/* Subtle Bottom Link */}
-          <div className="mt-12 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>Looking for a specific system or technical walkthrough?</span>
-            <Link
-              href="/contact"
-              className="group inline-flex items-center gap-1 font-medium text-zinc-900 dark:text-white hover:opacity-75 transition-opacity"
-            >
-              <span>Get in touch</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </div>
         </div>
       </main>
 

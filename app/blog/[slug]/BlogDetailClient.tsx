@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Footer from "../../components/Footer";
-import { ArrowLeft, ArrowRight, Clock, Calendar, Tag } from "../../components/Icons";
+import { ArrowLeft, Clock, Calendar, Tag } from "../../components/Icons";
 import ScrollReveal from "../../components/ScrollReveal";
 import { BlogPost } from "../../lib/types";
 import { defaultBlogs } from "../../lib/defaultData";
@@ -40,7 +40,7 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-        <main className="flex-1 pt-28 pb-20 sm:pt-36 max-w-4xl mx-auto px-4 sm:px-6 w-full">
+        <main className="flex-1 pt-28 pb-20 sm:pt-36 max-w-6xl mx-auto px-4 sm:px-6 w-full">
           <div className="h-6 w-32 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse mb-8" />
           <div className="h-10 w-3/4 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse mb-4" />
           <div className="h-6 w-1/2 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse mb-8" />
@@ -59,7 +59,7 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
   if (!post) {
     return (
       <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-        <main className="flex-1 pt-28 pb-20 sm:pt-36 max-w-4xl mx-auto px-4 sm:px-6 w-full flex flex-col items-center justify-center text-center">
+        <main className="flex-1 pt-28 pb-20 sm:pt-36 max-w-6xl mx-auto px-4 sm:px-6 w-full flex flex-col items-center justify-center text-center">
           <div className="text-xs font-mono text-zinc-400 mb-2">ARTICLE NOT FOUND</div>
           <h1 className="text-2xl font-bold mb-4">Architecture note or article not found</h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-6 max-w-md">
@@ -82,11 +82,11 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-28 pb-20 sm:pt-36">
-        <article className="max-w-4xl mx-auto px-4 sm:px-6">
+      <main className="flex-1 pt-20 pb-12 sm:pt-24 sm:pb-14">
+        <article className="max-w-6xl mx-auto px-4 sm:px-6">
           
           {/* BACK BREADCRUMB */}
-          <div className="mb-8">
+          <div className="mb-5">
             <Link
               href="/blog"
               className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors group"
@@ -97,7 +97,7 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
           </div>
 
           {/* ARTICLE HEADER */}
-          <header className="space-y-4 mb-8">
+          <header className="space-y-3 mb-6">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-medium border border-zinc-200 dark:border-zinc-800">
                 {post.category}
@@ -142,14 +142,14 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
           )}
 
           {/* CONTENT BODY */}
-          <div className="p-6 sm:p-10 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 mb-12">
+          <div className="p-5 sm:p-8 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
             <div className="prose prose-zinc dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap font-sans space-y-4">
               {post.content || post.excerpt}
             </div>
 
             {/* TAGS */}
             {post.tags && post.tags.length > 0 && (
-              <div className="mt-10 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2">
+              <div className="mt-8 pt-5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono text-zinc-400 flex items-center gap-1 mr-1">
                   <Tag className="w-3 h-3" />
                   <span>Topics:</span>
@@ -165,27 +165,6 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
               </div>
             )}
           </div>
-
-          {/* BOTTOM CONSULTATION CTA */}
-          <ScrollReveal>
-            <div className="p-7 sm:p-8 rounded-2xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-12">
-              <div className="space-y-1 max-w-xl">
-                <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight">
-                  Want to discuss this topic or a similar system?
-                </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Reach out directly for architectural reviews, database bottleneck audits, or custom systems engineering.
-                </p>
-              </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 transition-colors shrink-0"
-              >
-                <span>Get in touch</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </ScrollReveal>
 
         </article>
       </main>

@@ -16,8 +16,8 @@ const footerLinks = [
 export default function Footer() {
   return (
     <footer className="border-t border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50 dark:bg-[#08090d]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pb-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-3">
             <Link
@@ -94,7 +94,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-500">
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-500">
           <div suppressHydrationWarning>
             © {new Date().getFullYear()} Sandaruwan Bandara.
           </div>

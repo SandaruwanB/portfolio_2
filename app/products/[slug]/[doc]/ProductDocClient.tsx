@@ -63,7 +63,7 @@ export default function ProductDocClient({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-        <main className="flex-1 pt-24 pb-16 sm:pt-32 max-w-4xl mx-auto px-4 sm:px-6 w-full">
+        <main className="flex-1 pt-24 pb-16 sm:pt-32 max-w-6xl mx-auto px-4 sm:px-6 w-full">
           <div className="h-5 w-40 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse mb-6" />
           <div className="h-9 w-2/3 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse mb-4" />
           <div className="h-64 w-full bg-zinc-200 dark:bg-zinc-900 rounded-xl animate-pulse" />
@@ -76,7 +76,7 @@ export default function ProductDocClient({
   if (!product) {
     return (
       <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-        <main className="flex-1 pt-28 pb-20 max-w-4xl mx-auto px-4 sm:px-6 w-full flex flex-col items-center justify-center text-center">
+        <main className="flex-1 pt-28 pb-20 max-w-6xl mx-auto px-4 sm:px-6 w-full flex flex-col items-center justify-center text-center">
           <div className="text-xs font-mono text-zinc-400 mb-2">404</div>
           <h1 className="text-2xl font-bold mb-3">System not found</h1>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-6">
@@ -97,10 +97,10 @@ export default function ProductDocClient({
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-24 pb-16 sm:pt-32 sm:pb-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <main className="flex-1 pt-20 pb-12 sm:pt-24 sm:pb-14">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           {/* Back Breadcrumb */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <Link
               href={`/products/${slug}`}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors group"
@@ -120,7 +120,7 @@ export default function ProductDocClient({
           </div>
 
           {/* Document Header */}
-          <header className="space-y-3 pb-6 mb-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
+          <header className="space-y-2 pb-5 mb-5 border-b border-zinc-200/80 dark:border-zinc-800/80">
             <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
               {product.title}
               {product.status ? ` · ${product.status}` : ""}
@@ -157,7 +157,7 @@ export default function ProductDocClient({
 
           {/* Document Body */}
           {markdownContent && markdownContent.trim() ? (
-            <article className="p-6 sm:p-10 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
+            <article className="p-5 sm:p-8 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
               <MarkdownViewer content={markdownContent} />
             </article>
           ) : (

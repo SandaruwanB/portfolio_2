@@ -62,22 +62,19 @@ const pillars = [
 export default function FocusPage() {
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-28 pb-20 sm:pt-36">
+      <main className="flex-1 pt-20 pb-12 sm:pt-24 sm:pb-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
-          <div className="max-w-2xl mb-12">
-            <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
-              Expertise
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
+          <div className="max-w-2xl mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
               Focus Areas &amp; Advisory
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Where practical systems engineering meets real business operations—turning complex bottlenecks into reliable software.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {pillars.map((pillar) => (
               <div
                 key={pillar.number}
