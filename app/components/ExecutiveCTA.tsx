@@ -15,10 +15,10 @@ export default function ExecutiveCTA() {
   };
 
   return (
-    <section className="py-12 sm:py-14 border-t border-zinc-200/80 dark:border-zinc-800/80">
+    <section className="py-9 sm:py-11 border-t border-zinc-200/80 dark:border-zinc-800/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <ScrollReveal>
-          <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="p-5 sm:p-7 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="max-w-xl space-y-2.5">
               <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight leading-snug">
                 Have a system to architect, scale, or modernize?

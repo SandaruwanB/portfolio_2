@@ -46,10 +46,10 @@ const areas = [
 
 export default function CorePillars() {
   return (
-    <section className="py-12 sm:py-14 border-t border-zinc-200/80 dark:border-zinc-800/80">
+    <section className="py-9 sm:py-11 border-t border-zinc-200/80 dark:border-zinc-800/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <ScrollReveal>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
                 What I Work On
@@ -73,7 +73,7 @@ export default function CorePillars() {
             <ScrollReveal
               key={area.title}
               delay={idx * 80}
-              className={`py-6 md:py-7 flex flex-col justify-between ${
+              className={`py-5 md:py-6 flex flex-col justify-between ${
                 idx === 0
                   ? "md:pr-8"
                   : idx === 1

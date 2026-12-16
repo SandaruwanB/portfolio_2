@@ -103,11 +103,11 @@ export default function ProductDetailClient({
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-28 pb-20 sm:pt-36">
+      <main className="flex-1 pt-20 pb-12 sm:pt-24 sm:pb-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           
           {/* BACK BREADCRUMB */}
-          <div className="mb-8">
+          <div className="mb-5">
             <Link
               href="/products"
               className="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors group"
@@ -118,7 +118,7 @@ export default function ProductDetailClient({
           </div>
 
           {/* HEADER & METADATA */}
-          <div className="space-y-4 mb-10">
+          <div className="space-y-3 mb-7">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-md border ${getPricingBadgeStyle(product.pricingType)}`}>
                 {product.pricingType || "Production"} {product.priceLabel ? `• ${product.priceLabel}` : ""}
@@ -232,8 +232,8 @@ export default function ProductDetailClient({
 
           {/* BANNER PREVIEW / ARCHITECTURE SCHEMATIC */}
           {bannerImg && (
-            <ScrollReveal className="mb-12">
-              <div className="relative w-full h-64 sm:h-96 md:h-[460px] rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80 bg-zinc-950 shadow-md">
+            <ScrollReveal className="mb-7">
+              <div className="relative w-full h-56 sm:h-72 md:h-80 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800/80 bg-zinc-950">
                 <ImageWithLoader
                   src={bannerImg}
                   alt={product.title}
@@ -246,12 +246,12 @@ export default function ProductDetailClient({
 
           {/* STATS & METRICS GRID */}
           {product.metrics && product.metrics.length > 0 && (
-            <ScrollReveal className="mb-12">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <ScrollReveal className="mb-7">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {product.metrics.map((metric, mIdx) => (
                   <div
                     key={mIdx}
-                    className="p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800/80 shadow-2xs"
+                    className="p-4 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90"
                   >
                     <div className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider mb-1">
                       {metric.label}
@@ -266,7 +266,7 @@ export default function ProductDetailClient({
           )}
 
           {/* TWO COLUMN DETAILS: ARCHITECTURAL FEATURES & STACK */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-7">
             
             {/* LEFT: ARCHITECTURAL HIGHLIGHTS */}
             <div className="lg:col-span-8 space-y-6">
@@ -369,47 +369,18 @@ export default function ProductDetailClient({
 
           {/* IN-DEPTH ARCHITECTURE & ENGINEERING DOCUMENTATION (MARKDOWN) */}
           {product.content && (
-            <ScrollReveal className="mb-16">
-              <div className="p-6 sm:p-10 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 mb-8 border-b border-zinc-200 dark:border-zinc-800">
-                  <div>
-                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1">
-                      Technical Specification &amp; Case Study
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                      System Deep Dive
-                    </h2>
-                  </div>
-                  <div className="text-xs font-mono text-zinc-400">
-                    Documentation
-                  </div>
+            <ScrollReveal>
+              <div className="p-5 sm:p-8 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
+                <div className="pb-4 mb-6 border-b border-zinc-200 dark:border-zinc-800">
+                  <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                    System Deep Dive
+                  </h2>
                 </div>
 
                 <MarkdownViewer content={product.content} />
               </div>
             </ScrollReveal>
           )}
-
-          {/* BOTTOM CONSULTATION CARD */}
-          <ScrollReveal>
-            <div className="p-7 sm:p-9 rounded-2xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="space-y-1 max-w-xl">
-                <h3 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                  Need a customized deployment or technical consultation?
-                </h3>
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Available to adapt this system to your infrastructure, connect custom ERP modules, or review high-concurrency bottlenecks.
-                </p>
-              </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 transition-colors shrink-0"
-              >
-                <span>Discuss Implementation</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </ScrollReveal>
 
         </div>
       </main>
