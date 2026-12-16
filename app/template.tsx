@@ -12,28 +12,23 @@ const routeOrder: Record<string, number> = {
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [transitionClass] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const prevPath = sessionStorage.getItem("prev_route_path");
-        if (prevPath && prevPath !== pathname) {
-          const prevIndex = routeOrder[prevPath] ?? 0;
-          const currIndex = routeOrder[pathname] ?? 0;
-          if (currIndex > prevIndex) return "animate-slide-from-right";
-          if (currIndex < prevIndex) return "animate-slide-from-left";
-        }
-      } catch {
-        // fallback to fade
-      }
-    }
-    return "animate-page-fade";
-  });
+  const [transitionClass, setTransitionClass] = useState<string>("animate-page-fade");
 
   useEffect(() => {
     try {
+      const prevPath = sessionStorage.getItem("prev_route_path");
+      if (prevPath && prevPath !== pathname) {
+        const prevIndex = routeOrder[prevPath] ?? 0;
+        const currIndex = routeOrder[pathname] ?? 0;
+        if (currIndex > prevIndex) {
+          setTransitionClass("animate-slide-from-right");
+        } else if (currIndex < prevIndex) {
+          setTransitionClass("animate-slide-from-left");
+        }
+      }
       sessionStorage.setItem("prev_route_path", pathname);
     } catch {
-      // ignore
+      // ignore storage errors
     }
   }, [pathname]);
 

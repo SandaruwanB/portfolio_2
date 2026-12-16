@@ -38,6 +38,9 @@ export {
   Coffee,
   Clock,
   Tag,
+  Pause,
+  Play,
+  Activity,
 } from "lucide-react";
 
 // Standardized Brand Icons matching Lucide's 16x16 / 24x24 prop pattern

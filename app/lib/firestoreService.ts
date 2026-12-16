@@ -4,17 +4,22 @@ import {
   getDoc,
   doc, 
   setDoc, 
+  addDoc,
+  updateDoc,
   deleteDoc, 
   onSnapshot,
+  serverTimestamp,
+  Timestamp,
   Unsubscribe
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase";
-import { Product, BlogPost } from "./types";
+import { Product, BlogPost, ContactMessage } from "./types";
 import { defaultProducts, defaultBlogs } from "./defaultData";
 
 const PRODUCTS_COLLECTION = "products";
 const BLOGS_COLLECTION = "blogs";
+const MESSAGES_COLLECTION = "messages";
 
 function sortProducts(list: Product[]): Product[] {
   return [...list].sort((a, b) => {
@@ -213,6 +218,67 @@ export async function uploadImage(file: File, folder: "products" | "blogs"): Pro
   const snapshot = await uploadBytes(storageRef, file);
   const downloadUrl = await getDownloadURL(snapshot.ref);
   return downloadUrl;
+}
+
+// ---------------------- MESSAGES ----------------------
+
+function normalizeTimestamp(val: unknown): number {
+  if (val instanceof Timestamp) return val.toMillis();
+  if (typeof val === "number") return val;
+  if (val && typeof val === "object" && "seconds" in val) {
+    const secs = (val as { seconds: number }).seconds;
+    return secs * 1000;
+  }
+  return Date.now();
+}
+
+export async function createContactMessage(payload: {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}): Promise<string> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = await addDoc(collection(db, MESSAGES_COLLECTION), {
+    name: payload.name.trim(),
+    email: payload.email.trim(),
+    topic: payload.topic.trim(),
+    message: payload.message.trim(),
+    read: false,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+export async function getMessages(): Promise<ContactMessage[]> {
+  if (!db) return [];
+  const snapshot = await getDocs(collection(db, MESSAGES_COLLECTION));
+  const list: ContactMessage[] = [];
+  snapshot.forEach((d) => {
+    const data = d.data();
+    list.push({
+      id: d.id,
+      name: String(data.name || ""),
+      email: String(data.email || ""),
+      topic: String(data.topic || ""),
+      message: String(data.message || ""),
+      read: Boolean(data.read),
+      createdAt: normalizeTimestamp(data.createdAt),
+    });
+  });
+  return list.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function markMessageRead(id: string, read: boolean): Promise<void> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = doc(db, MESSAGES_COLLECTION, id);
+  await updateDoc(docRef, { read });
+}
+
+export async function deleteMessage(id: string): Promise<void> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = doc(db, MESSAGES_COLLECTION, id);
+  await deleteDoc(docRef);
 }
 
 // ---------------------- SEEDING ----------------------

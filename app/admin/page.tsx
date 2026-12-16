@@ -16,15 +16,19 @@ import {
   getBlogs,
   saveBlog,
   deleteBlog,
+  getMessages,
+  markMessageRead,
+  deleteMessage,
   uploadImage,
   seedInitialData
 } from "../lib/firestoreService";
-import { Product, BlogPost } from "../lib/types";
+import { Product, BlogPost, ContactMessage } from "../lib/types";
 import { normalizeImageUrl, handleImageFallback } from "../lib/imageUtils";
 import MarkdownViewer from "../components/MarkdownViewer";
 import {
   Layers,
   BookOpen,
+  Mail,
   Plus,
   Trash2,
   Edit3,
@@ -43,11 +47,12 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [activeTab, setActiveTab] = useState<"products" | "blogs">("products");
+  const [activeTab, setActiveTab] = useState<"products" | "blogs" | "messages">("products");
 
   // Data states
   const [products, setProducts] = useState<Product[]>([]);
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
   const [copiedEnv, setCopiedEnv] = useState(false);
@@ -108,13 +113,41 @@ export default function AdminPage() {
   const loadData = async () => {
     setIsDataLoading(true);
     try {
-      const [prods, blgs] = await Promise.all([getProducts(), getBlogs()]);
+      const [prods, blgs, msgs] = await Promise.all([
+        getProducts(),
+        getBlogs(),
+        getMessages().catch(() => [] as ContactMessage[]),
+      ]);
       setProducts(prods);
       setBlogs(blgs);
+      setMessages(msgs);
     } catch (err) {
       console.error("Error loading admin data:", err);
     } finally {
       setIsDataLoading(false);
+    }
+  };
+
+  const handleToggleMessageRead = async (msg: ContactMessage) => {
+    try {
+      await markMessageRead(msg.id, !msg.read);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, read: !msg.read } : m))
+      );
+    } catch (err) {
+      console.error("Error updating message status:", err);
+    }
+  };
+
+  const handleDeleteMessage = async (id: string, sender: string) => {
+    if (!confirm(`Delete message from "${sender}"?`)) return;
+    try {
+      await deleteMessage(id);
+      setMessages((prev) => prev.filter((m) => m.id !== id));
+      setActionMessage("Message deleted.");
+      setTimeout(() => setActionMessage(""), 3000);
+    } catch (err) {
+      console.error("Error deleting message:", err);
     }
   };
 
@@ -462,9 +495,31 @@ NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"`;
               <BookOpen className="w-4 h-4" />
               <span>Blog Posts ({blogs.length})</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab("messages")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${activeTab === "messages"
+                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                }`}
+            >
+              <Mail className="w-4 h-4" />
+              <span>
+                Messages ({messages.filter((m) => !m.read).length > 0
+                  ? `${messages.filter((m) => !m.read).length} new`
+                  : messages.length})
+              </span>
+            </button>
           </div>
 
-          {activeTab === "products" ? (
+          {activeTab === "messages" ? (
+            <button
+              onClick={loadData}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              <span>Refresh</span>
+            </button>
+          ) : activeTab === "products" ? (
             <button
               onClick={() => {
                 setEditingProduct({
@@ -632,6 +687,81 @@ NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"`;
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* MESSAGES LIST */}
+        {activeTab === "messages" && (
+          <div className="space-y-3">
+            {isDataLoading ? (
+              <div className="p-8 text-center text-xs font-mono text-zinc-500">
+                Loading messages...
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="p-10 text-center rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 text-xs text-zinc-500">
+                No contact messages yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`p-5 rounded-xl border transition-colors ${
+                      msg.read
+                        ? "bg-white/60 dark:bg-zinc-900/20 border-zinc-200/80 dark:border-zinc-800/70"
+                        : "bg-white dark:bg-zinc-900/60 border-zinc-300 dark:border-zinc-700"
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                          {!msg.read && (
+                            <span className="px-1.5 py-0.5 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold">
+                              NEW
+                            </span>
+                          )}
+                          <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                            {msg.topic}
+                          </span>
+                          <span className="text-zinc-400">
+                            {new Date(msg.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="text-sm font-semibold text-zinc-900 dark:text-white">
+                          {msg.name}{" "}
+                          <a
+                            href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.topic}`)}`}
+                            className="text-xs font-mono font-normal text-zinc-500 hover:underline"
+                          >
+                            &lt;{msg.email}&gt;
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => handleToggleMessageRead(msg)}
+                          className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 transition-colors"
+                        >
+                          {msg.read ? "Mark unread" : "Mark read"}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteMessage(msg.id, msg.name)}
+                          className="p-2 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400"
+                          title="Delete message"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800/60">
+                      {msg.message}
+                    </p>
                   </div>
                 ))}
               </div>

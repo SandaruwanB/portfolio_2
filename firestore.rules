@@ -47,6 +47,16 @@ service cloud.firestore {
     //   - createdAt: number (optional, > 0, immutable) - Creation timestamp in ms
     //   - updatedAt: number (optional, > 0) - Modification timestamp in ms
     //
+    // Collection: messages
+    // Document ID: {messageId} (auto-generated Firestore document ID)
+    // Fields:
+    //   - name: string (required, 1-120 chars, immutable) - Sender full name
+    //   - email: string (required, 3-254 chars, valid email format, immutable) - Sender email address (PII)
+    //   - topic: string (required, 1-100 chars, immutable) - Contact inquiry subject/topic
+    //   - message: string (required, 1-5000 chars, immutable) - Contact message body
+    //   - read: bool (required, must be false on create) - Admin read/unread status flag
+    //   - createdAt: timestamp (required, must equal request.time on create, immutable) - Server submission timestamp
+    //
     // ===============================================================
 
     // ===============================================================
@@ -115,6 +125,14 @@ service cloud.firestore {
               data[field] > 0);
     }
 
+    // Validate email format and length bounds
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 3 &&
+             email.size() <= 254 &&
+             email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -177,6 +195,19 @@ service cloud.firestore {
              isValidOptionalTimestampNumber(data, 'updatedAt');
     }
 
+    // Validate incoming Contact Message data schema
+    function isValidMessage(data) {
+      let allowedFields = ['name', 'email', 'topic', 'message', 'read', 'createdAt'];
+      return hasRequiredFields(data, allowedFields) &&
+             hasOnlyAllowedFields(data, allowedFields) &&
+             validStringLength(data, 'name', 1, 120) &&
+             isValidEmail(data.email) &&
+             validStringLength(data, 'topic', 1, 100) &&
+             validStringLength(data, 'message', 1, 5000) &&
+             data.read is bool &&
+             data.createdAt is timestamp;
+    }
+
     // ===============================================================
     // Rules
     // ===============================================================
@@ -223,7 +254,27 @@ service cloud.firestore {
       allow delete: if isAuthenticated();
     }
 
-    // 3. Default deny rule for all other document paths and collections
+    // 3. Messages Collection (Public Contact Form)
+    match /messages/{messageId} {
+      // Only authenticated admin users can read/list contact messages (contains PII)
+      allow read: if isAuthenticated();
+
+      // Public (unauthenticated or authenticated) visitors can submit a strictly validated contact message
+      allow create: if isValidMessage(request.resource.data) &&
+                       request.resource.data.read == false &&
+                       request.resource.data.createdAt == request.time;
+
+      // Only authenticated admin users can toggle the read boolean; all other fields are immutable
+      allow update: if isAuthenticated() &&
+                       isValidMessage(request.resource.data) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+                       request.resource.data.read is bool;
+
+      // Only authenticated admin users can delete contact messages
+      allow delete: if isAuthenticated();
+    }
+
+    // 4. Default deny rule for all other document paths and collections
     match /{document=**} {
       allow read, write: if false;
     }

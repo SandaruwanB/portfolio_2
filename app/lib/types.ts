@@ -33,3 +33,13 @@ export interface BlogPost {
   published?: boolean;
   createdAt?: number;
 }
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  read: boolean;
+  createdAt: number;
+}

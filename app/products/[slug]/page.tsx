@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { defaultProducts } from "../../lib/defaultData";
 import { getAllProductsForBuild, getProductBySlugForBuild } from "../../lib/products-build";
+import { normalizeImageUrl } from "../../lib/imageUtils";
 import ProductDetailClient from "./ProductDetailClient";
 
 export async function generateStaticParams() {
@@ -33,7 +34,8 @@ export async function generateMetadata({
     product.summary ||
     `Production architecture blueprint, technical specifications, and case study for ${product.title}.`;
   const canonicalUrl = `https://sandaruwanbandara.dev/products/${slug}`;
-  const images = product.imageUrl ? [{ url: product.imageUrl }] : [];
+  const ogImage = product.imageUrl ? normalizeImageUrl(product.imageUrl, 1200) : "";
+  const images = ogImage ? [{ url: ogImage }] : [];
 
   return {
     title,
@@ -53,7 +55,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: product.title,
       description,
-      images: product.imageUrl ? [product.imageUrl] : [],
+      images: ogImage ? [ogImage] : [],
     },
   };
 }

@@ -2,31 +2,43 @@
 
 import React, { useState } from "react";
 import Footer from "../components/Footer";
-import { Copy, Check, LinkedIn, GitHub, WhatsApp, ArrowUpRight, Send, Mail } from "../components/Icons";
+import {
+  Copy,
+  Check,
+  LinkedIn,
+  GitHub,
+  WhatsApp,
+  ArrowUpRight,
+  Send,
+  Mail,
+} from "../components/Icons";
 import ScrollReveal from "../components/ScrollReveal";
+import { createContactMessage } from "../lib/firestoreService";
+
+const TOPICS = [
+  "System Architecture",
+  "ERP / Backend Project",
+  "IoT & Automation",
+  "Technical Advisory",
+  "General",
+];
 
 export default function ContactPage() {
-  const [copied, setCopied] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState("Business Workflow Analysis & Tech Strategy");
+  const [topic, setTopic] = useState(TOPICS[0]);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [submitted, setSubmitted] = useState(false);
-
-  const topics = [
-    "Business Workflow Analysis & Tech Strategy",
-    "IoT & Operational Automation",
-    "Enterprise ERP & Odoo Architecture",
-    "Distributed Systems & Backend Scaling",
-    "Database & Performance Bottleneck Audit",
-    "General Technology Consultation",
-  ];
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText("sandarusbandara110@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
   };
 
   const handleCopyPhone = () => {
@@ -35,240 +47,335 @@ export default function ContactPage() {
     setTimeout(() => setCopiedPhone(false), 2000);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !message) return;
-    const subject = encodeURIComponent(`[${topic}] Architecture Inquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\nMessage:\n${message}`);
-    window.location.href = `mailto:sandarusbandara110@gmail.com?subject=${subject}&body=${body}`;
-    setSubmitted(true);
+    if (!name.trim() || !email.trim() || !message.trim()) return;
+
+    setSubmitting(true);
+    setErrorMsg("");
+
+    try {
+      await createContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        topic,
+        message: message.trim(),
+      });
+      setSubmitted(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      console.error("Failed to save contact message:", err);
+      setErrorMsg(
+        "Couldn't send your message right now. Please try again or reach out directly via email or WhatsApp."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleWhatsAppSend = () => {
+    const text = message.trim()
+      ? `Hi Sandaruwan, I'm ${name || "reaching out"} (${topic}).\n\n${message}`
+      : `Hi Sandaruwan, I'd like to connect regarding ${topic}.`;
+    window.open(
+      `https://wa.me/94761183372?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 pt-28 pb-20 sm:pt-36">
+      <main className="flex-1 pt-24 pb-16 sm:pt-32 sm:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">
-              Get in Touch
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-              Let&apos;s build something great together
+          {/* Header */}
+          <div className="max-w-2xl mb-10">
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+              Contact
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Have an upcoming project, need an architectural review, or want to discuss backend performance? Drop me a message below or reach out directly.
+            <p className="mt-2 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Have a project in mind, need help with system architecture, or want to discuss a technical problem? Reach out directly or send a note below.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Column: Direct Channels */}
+            <div className="lg:col-span-5 space-y-5">
               <ScrollReveal direction="up">
-                <div className="p-6 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Contact Details</h2>
-                
-                <div className="space-y-3 font-mono text-xs">
-                  <div>
-                    <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-1">EMAIL</div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Mail className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                        <span className="text-zinc-800 dark:text-zinc-200 text-xs truncate">sandarusbandara110@gmail.com</span>
+                <div className="rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 divide-y divide-zinc-200/80 dark:divide-zinc-800/80 overflow-hidden">
+                  {/* Email Row */}
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mb-0.5">
+                        Email
                       </div>
-                      <button
-                        onClick={handleCopyEmail}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors font-sans font-medium text-[11px] shrink-0"
+                      <a
+                        href="mailto:sandarusbandara110@gmail.com"
+                        className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:underline truncate max-w-full"
                       >
-                        {copied ? (
+                        <Mail className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                        <span className="truncate">sandarusbandara110@gmail.com</span>
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 transition-colors shrink-0"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <Check className="w-3 h-3" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3 text-zinc-400" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Phone / WhatsApp Row */}
+                  <div className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 mb-0.5">
+                        Phone / WhatsApp
+                      </div>
+                      <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono font-medium text-zinc-900 dark:text-zinc-100">
+                        <WhatsApp className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+                        <span>+94 76 118 3372</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={handleCopyPhone}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 transition-colors"
+                      >
+                        {copiedPhone ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-500" />
-                            <span>Copied!</span>
+                            <Check className="w-3 h-3" />
+                            <span>Copied</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3 h-3 text-zinc-500" />
+                            <Copy className="w-3 h-3 text-zinc-400" />
                             <span>Copy</span>
                           </>
                         )}
                       </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-1">WHATSAPP / PHONE</div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <WhatsApp className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
-                        <span className="text-zinc-800 dark:text-zinc-200 text-xs truncate font-mono">+94 76 118 3372</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          onClick={handleCopyPhone}
-                          title="Copy Phone Number"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors font-sans font-medium text-[11px]"
-                        >
-                          {copiedPhone ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-500" />
-                              <span>Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3 text-zinc-500" />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
-                        <a
-                          href="https://wa.me/94761183372?text=Hello%20Sandaruwan,%20I'd%20like%20to%20discuss%20an%20engineering%20consultation."
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#25D366] hover:bg-[#20ba59] text-white transition-colors font-sans font-semibold text-[11px] shadow-xs"
-                        >
-                          <span>Chat</span>
-                          <ArrowUpRight className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <div className="text-[11px] text-zinc-400 dark:text-zinc-500 mb-1">PROFILES</div>
-                    <div className="space-y-2">
                       <a
-                        href="https://linkedin.com/in/sandaruwan-bandara"
+                        href="https://wa.me/94761183372?text=Hi%20Sandaruwan,%20I'd%20like%20to%20connect."
                         target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors group"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
                       >
-                        <div className="flex items-center gap-2">
-                          <LinkedIn className="w-4 h-4 text-[#0a66c2]" />
-                          <span className="text-zinc-800 dark:text-zinc-200 font-sans text-xs">LinkedIn</span>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
-                      </a>
-                      <a
-                        href="https://github.com/SandaruwanB"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors group"
-                      >
-                        <div className="flex items-center gap-2">
-                          <GitHub className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
-                          <span className="text-zinc-800 dark:text-zinc-200 font-sans text-xs">GitHub Profile</span>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        <span>Chat</span>
+                        <ArrowUpRight className="w-3 h-3 text-zinc-400" />
                       </a>
                     </div>
                   </div>
+
+                  {/* LinkedIn Row */}
+                  <a
+                    href="https://linkedin.com/in/sandaruwan-bandara"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <LinkedIn className="w-4 h-4 text-[#0a66c2] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          LinkedIn
+                        </div>
+                        <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                          /in/sandaruwan-bandara
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors shrink-0" />
+                  </a>
+
+                  {/* GitHub Row */}
+                  <a
+                    href="https://github.com/SandaruwanB"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <GitHub className="w-4 h-4 text-zinc-800 dark:text-zinc-200 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                          GitHub
+                        </div>
+                        <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                          @SandaruwanB
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors shrink-0" />
+                  </a>
                 </div>
+              </ScrollReveal>
+            </div>
 
-                <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                  <span>Available for Advisory & Contracts</span>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-
-          <div className="lg:col-span-7">
-            <ScrollReveal delay={150}>
-              <div className="p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800 shadow-xs">
-                
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-white mb-1">
-                  Send Architecture Inquiry
-                </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-6">
-                  Fill in your technical details and I will reply promptly.
-                </p>
-
-                {submitted ? (
-                  <div className="p-6 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-2">
-                    <div className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">Inquiry Initiated</div>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                      Your default mail client has been opened with your inquiry details. I look forward to connecting with you.
+            {/* Right Column: Clean Message Composer */}
+            <div className="lg:col-span-7">
+              <ScrollReveal delay={60}>
+                <div className="p-6 sm:p-7 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
+                  <div className="mb-5">
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-white">
+                      Send a message
+                    </h2>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      Select a topic and share a brief summary — I usually reply within a day.
                     </p>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="mt-3 text-xs font-mono text-emerald-500 underline"
-                    >
-                      Send another message
-                    </button>
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                      <label className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">
-                        ENGAGEMENT TOPIC
-                      </label>
-                      <select
-                        value={topic}
-                        onChange={(e) => setTopic(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
-                      >
-                        {topics.map((t) => (
-                          <option key={t} value={t}>{t}</option>
-                        ))}
-                      </select>
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">
-                          YOUR NAME / COMPANY
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="e.g. John Doe / Acme Corp"
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
-                        />
+                  {submitted ? (
+                    <div className="p-6 rounded-lg bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+                      <div className="w-9 h-9 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center mx-auto">
+                        <Check className="w-4 h-4" />
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">
-                          CORPORATE EMAIL
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="name@company.com"
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
-                        />
+                      <div className="text-sm font-semibold text-zinc-900 dark:text-white">
+                        Message received
+                      </div>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+                        Thanks for reaching out. Your message has been saved and I&apos;ll get back to you via email soon.
+                      </p>
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setSubmitted(false)}
+                          className="px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                        >
+                          Send another message
+                        </button>
                       </div>
                     </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                      {/* Topic Chips */}
+                      <div>
+                        <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+                          Topic
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {TOPICS.map((item) => {
+                            const active = topic === item;
+                            return (
+                              <button
+                                key={item}
+                                type="button"
+                                onClick={() => setTopic(item)}
+                                className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
+                                  active
+                                    ? "bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:border-zinc-100 font-medium"
+                                    : "bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600"
+                                }`}
+                              >
+                                {item}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                    <div>
-                      <label className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">
-                        SYSTEM CONTEXT & CHALLENGE
-                      </label>
-                      <textarea
-                        rows={5}
-                        required
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Describe your current architectural state, scaling bottlenecks, Odoo ERP goals, or advisory requirements..."
-                        className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none leading-relaxed"
-                      />
-                    </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            htmlFor="contact-name"
+                            className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5"
+                          >
+                            Name
+                          </label>
+                          <input
+                            id="contact-name"
+                            type="text"
+                            required
+                            maxLength={120}
+                            autoComplete="name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Your name or company"
+                            className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition-colors"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5"
+                          >
+                            Email
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            required
+                            maxLength={254}
+                            autoComplete="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="you@company.com"
+                            className="w-full px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 transition-colors"
+                          />
+                        </div>
+                      </div>
 
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>Submit Architecture Inquiry</span>
-                    </button>
-                  </form>
-                )}
+                      <div>
+                        <label
+                          htmlFor="contact-message"
+                          className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5"
+                        >
+                          Message
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          rows={5}
+                          required
+                          maxLength={5000}
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          placeholder="Share a quick overview of the project or technical problem you'd like to discuss..."
+                          className="w-full px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 resize-none leading-relaxed transition-colors"
+                        />
+                      </div>
 
-              </div>
-            </ScrollReveal>
+                      {errorMsg && (
+                        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+                          {errorMsg}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                        <button
+                          type="submit"
+                          disabled={submitting}
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold transition-colors disabled:opacity-60"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>{submitting ? "Sending..." : "Send Message"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleWhatsAppSend}
+                          className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium transition-colors"
+                        >
+                          <WhatsApp className="w-3.5 h-3.5 text-[#25D366]" />
+                          <span>WhatsApp</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </ScrollReveal>
+            </div>
           </div>
-
-        </div>
-
         </div>
       </main>
 
@@ -276,4 +383,3 @@ export default function ContactPage() {
     </div>
   );
 }
-

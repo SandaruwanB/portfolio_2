@@ -61,19 +61,19 @@ const pillars = [
 
 export default function FocusPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#0A0A0A] dark:text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
       <main className="flex-1 pt-28 pb-20 sm:pt-36">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">
-              Expertise & Services
+          <div className="max-w-2xl mb-12">
+            <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+              Expertise
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-              Focus Areas & Strategic Advisory
+            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
+              Focus Areas &amp; Advisory
             </h1>
             <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Where high-performance software engineering meets pragmatic business strategy. Decoupling enterprise bottlenecks into resilient, scalable platforms.
+              Where practical systems engineering meets real business operations—turning complex bottlenecks into reliable software.
             </p>
           </div>
 
@@ -81,30 +81,25 @@ export default function FocusPage() {
             {pillars.map((pillar) => (
               <div
                 key={pillar.number}
-                className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between"
+                className="p-6 sm:p-7 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
-                      [{pillar.number}]
-                    </span>
-                    <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 rounded">
-                      {pillar.subtitle}
-                    </span>
+                  <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+                    {pillar.subtitle}
                   </div>
 
-                  <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white mb-3">
+                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-2.5">
                     {pillar.title}
                   </h2>
 
-                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-6">
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
                     {pillar.description}
                   </p>
 
                   <div className="space-y-2 mb-6">
                     {pillar.capabilities.map((cap, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-                        <span className="text-emerald-500 font-mono">›</span>
+                      <div key={i} className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300">
+                        <span className="text-zinc-400 dark:text-zinc-600 select-none">—</span>
                         <span>{cap}</span>
                       </div>
                     ))}
@@ -114,7 +109,7 @@ export default function FocusPage() {
                 <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/80">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-800 dark:text-zinc-300 hover:text-emerald-500 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors"
                   >
                     <span>Discuss this discipline</span>
                     <span>→</span>

@@ -23,7 +23,7 @@ export default function JsonLd() {
         url: "https://sandaruwanbandara.dev",
         sameAs: [
           "https://github.com/SandaruwanB",
-          "https://www.youtube.com/@SoftwareWithSandaru",
+          "https://linkedin.com/in/sandaruwan-bandara",
         ],
         knowsAbout: [
           "Distributed Systems",
