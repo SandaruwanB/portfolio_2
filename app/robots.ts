@@ -8,9 +8,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin"],
+        disallow: ["/admin", "/admin/"],
       },
     ],
     sitemap: "https://sandaruwanbandara.dev/sitemap.xml",
+    host: "https://sandaruwanbandara.dev",
   };
 }

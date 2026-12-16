@@ -23,38 +23,69 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sandaruwanbandara.dev"),
-  alternates: {
-    canonical: "/",
+  title: {
+    default: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    template: "%s | Sandaruwan Bandara",
   },
-  title: "Sandaruwan Bandara — Software Architect & Principal Systems Engineer",
-  description: "Architecting high-throughput, fault-tolerant distributed systems, enterprise platforms, and cloud performance.",
+  description:
+    "Sandaruwan Bandara — Software Engineer & Systems Architect building high-throughput backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
   keywords: [
+    "Sandaruwan Bandara",
+    "Software Engineer",
     "Software Architect",
     "Principal Software Engineer",
+    "Full-Stack Systems Engineer",
     "Distributed Systems",
-    "Java",
-    "Node.js",
-    "Microservices",
-    "Enterprise Architecture",
-    "Odoo ERP",
-    "IoT Solutions",
+    "Backend Architecture",
+    "Enterprise ERP",
+    "IoT Systems",
     "Business Process Automation",
-    "High Throughput Backend"
+    "Sri Lanka Software Architect",
   ],
-  authors: [{ name: "Sandaruwan Bandara" }],
+  authors: [{ name: "Sandaruwan Bandara", url: "https://sandaruwanbandara.dev" }],
+  creator: "Sandaruwan Bandara",
+  publisher: "Sandaruwan Bandara",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "Sandaruwan Bandara — Software Architect & Principal Systems Engineer",
-    description: "Architecting high-throughput, fault-tolerant distributed systems, enterprise platforms, and cloud performance.",
+    title: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    description:
+      "Building backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
+    url: "https://sandaruwanbandara.dev",
+    siteName: "Sandaruwan Bandara",
+    locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/images/og-cover.png",
+        width: 1200,
+        height: 630,
+        alt: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    description:
+      "Building backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
+    images: ["/images/og-cover.png"],
   },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180" },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
 

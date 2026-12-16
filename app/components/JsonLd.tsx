@@ -8,10 +8,19 @@ export default function JsonLd() {
         "@type": "WebSite",
         "@id": "https://sandaruwanbandara.dev/#website",
         url: "https://sandaruwanbandara.dev",
-        name: "Sandaruwan Bandara — Software Architect & Principal Systems Engineer",
+        name: "Sandaruwan Bandara — Software Engineer & Systems Architect",
         description:
-          "Architecting high-throughput, fault-tolerant distributed systems, enterprise platforms, and cloud performance.",
-        author: {
+          "Software Engineer & Systems Architect building high-throughput backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
+        publisher: {
+          "@id": "https://sandaruwanbandara.dev/#person",
+        },
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "https://sandaruwanbandara.dev/#profilepage",
+        url: "https://sandaruwanbandara.dev",
+        name: "Sandaruwan Bandara",
+        mainEntity: {
           "@id": "https://sandaruwanbandara.dev/#person",
         },
       },
@@ -19,8 +28,10 @@ export default function JsonLd() {
         "@type": "Person",
         "@id": "https://sandaruwanbandara.dev/#person",
         name: "Sandaruwan Bandara",
-        jobTitle: "Principal Software Engineer & Software Architect",
+        jobTitle: "Software Engineer & Systems Architect",
         url: "https://sandaruwanbandara.dev",
+        image: "https://sandaruwanbandara.dev/images/profile.jpg",
+        email: "mailto:sandarusbandara110@gmail.com",
         sameAs: [
           "https://github.com/SandaruwanB",
           "https://linkedin.com/in/sandaruwan-bandara",
@@ -28,12 +39,12 @@ export default function JsonLd() {
         knowsAbout: [
           "Distributed Systems",
           "Enterprise Architecture",
-          "High Throughput Backends",
-          "Java",
-          "Node.js",
-          "Microservices",
-          "Cloud Architecture",
-          "Odoo ERP",
+          "Backend Engineering",
+          "Enterprise ERP",
+          "IoT & Telemetry",
+          "Business Process Automation",
+          "Full-Stack Engineering",
+          "Cloud Performance",
         ],
       },
     ],
