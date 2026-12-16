@@ -30,18 +30,18 @@ export default function BlogPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#0A0A0A] dark:text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
       <main className="flex-1 pt-28 pb-20 sm:pt-36">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">
-              Writings & Notes
+          <div className="max-w-2xl mb-12">
+            <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+              Writing
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-              Articles & Architecture Notes
+            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
+              Engineering Notes
             </h1>
             <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Practical notes, architectural blueprints, and lessons learned from engineering distributed systems and enterprise ERP backends.
+              Practical write-ups and lessons from designing and operating distributed backends, Odoo ERPs, and IoT systems.
             </p>
           </div>
 
@@ -59,15 +59,15 @@ export default function BlogPage() {
               {posts.map((post, idx) => (
                 <ScrollReveal key={post.id} delay={idx * 100}>
                   <article
-                    className="p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
+                    className="p-6 sm:p-7 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">
                           {post.category}
                         </span>
                         <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500">
-                          • {post.readTime}
+                          · {post.readTime}
                         </span>
                       </div>
                       <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500">
@@ -78,7 +78,7 @@ export default function BlogPage() {
                     <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white mb-2 leading-tight">
                       <Link
                         href={`/blog/${post.id}`}
-                        className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                        className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
                       >
                         {post.title}
                       </Link>
@@ -115,9 +115,9 @@ export default function BlogPage() {
 
                       <Link
                         href={`/blog/${post.id}`}
-                        className="text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                        className="text-xs font-medium text-zinc-900 dark:text-zinc-100 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
                       >
-                        <span>Read Full Article</span>
+                        <span>Read article</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
@@ -130,7 +130,7 @@ export default function BlogPage() {
           <div className="mt-12 text-center">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-emerald-500 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
               <span>Interested in discussing an engineering topic or case study? Contact me</span>
               <ArrowRight className="w-3.5 h-3.5" />

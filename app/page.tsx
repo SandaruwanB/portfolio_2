@@ -1,12 +1,18 @@
-"use client";
-
+import type { Metadata } from "next";
 import React from "react";
 import Hero from "./components/Hero";
 import FeaturedSystems from "./components/FeaturedSystems";
 import CorePillars from "./components/CorePillars";
+import RecentNotes from "./components/RecentNotes";
 import ExecutiveCTA from "./components/ExecutiveCTA";
 import Footer from "./components/Footer";
 import JsonLd from "./components/JsonLd";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://sandaruwanbandara.dev/",
+  },
+};
 
 export default function Home() {
   return (
@@ -16,6 +22,7 @@ export default function Home() {
         <Hero />
         <FeaturedSystems />
         <CorePillars />
+        <RecentNotes />
         <ExecutiveCTA />
       </main>
       <Footer />

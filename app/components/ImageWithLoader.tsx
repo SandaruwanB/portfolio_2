@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { normalizeImageUrl, handleImageFallback } from "../lib/imageUtils";
 
 interface ImageWithLoaderProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -18,20 +18,27 @@ export default function ImageWithLoader({
   onLoad,
   ...rest
 }: ImageWithLoaderProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const normalizedSrc = normalizeImageUrl(src);
 
-  // If the src changes, reset loading state
+  // Reset state when src changes, and handle already-cached images immediately
   useEffect(() => {
-    setIsLoading(true);
-    setHasError(false);
-  }, [src]);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoading(false);
+      setHasError(false);
+    } else {
+      setIsLoading(true);
+      setHasError(false);
+    }
+  }, [normalizedSrc]);
 
   return (
     <div className={`relative overflow-hidden ${containerClassName}`}>
       {/* MINIMAL SKELETON PLACEHOLDER */}
-      {isLoading && (
+      {isLoading && !hasError && (
         <div className="absolute inset-0 z-10 bg-zinc-200/50 dark:bg-zinc-800/50 animate-pulse" />
       )}
 
@@ -45,18 +52,20 @@ export default function ImageWithLoader({
       ) : (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
+          ref={imgRef}
           src={normalizedSrc}
           alt={alt}
+          loading={rest.loading || "lazy"}
+          decoding="async"
           referrerPolicy="no-referrer"
           onLoad={(e) => {
             setIsLoading(false);
             onLoad?.(e);
           }}
           onError={(e) => {
-            handleImageFallback(e);
+            const appliedFallback = handleImageFallback(e);
             onError?.(e);
-            const target = e.currentTarget;
-            if (target.dataset.triedFallback === "true") {
+            if (!appliedFallback) {
               setIsLoading(false);
               setHasError(true);
             }

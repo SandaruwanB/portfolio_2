@@ -4,17 +4,25 @@ import {
   getDoc,
   doc, 
   setDoc, 
+  addDoc,
+  updateDoc,
   deleteDoc, 
   onSnapshot,
+  serverTimestamp,
+  increment,
+  Timestamp,
   Unsubscribe
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase";
-import { Product, BlogPost } from "./types";
+import { Product, BlogPost, ContactMessage, DailyAnalytics, PageStat } from "./types";
 import { defaultProducts, defaultBlogs } from "./defaultData";
 
 const PRODUCTS_COLLECTION = "products";
 const BLOGS_COLLECTION = "blogs";
+const MESSAGES_COLLECTION = "messages";
+const ANALYTICS_COLLECTION = "analytics";
+const PAGE_STATS_COLLECTION = "page_stats";
 
 function sortProducts(list: Product[]): Product[] {
   return [...list].sort((a, b) => {
@@ -213,6 +221,155 @@ export async function uploadImage(file: File, folder: "products" | "blogs"): Pro
   const snapshot = await uploadBytes(storageRef, file);
   const downloadUrl = await getDownloadURL(snapshot.ref);
   return downloadUrl;
+}
+
+// ---------------------- MESSAGES ----------------------
+
+function normalizeTimestamp(val: unknown): number {
+  if (val instanceof Timestamp) return val.toMillis();
+  if (typeof val === "number") return val;
+  if (val && typeof val === "object" && "seconds" in val) {
+    const secs = (val as { seconds: number }).seconds;
+    return secs * 1000;
+  }
+  return Date.now();
+}
+
+export async function createContactMessage(payload: {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}): Promise<string> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = await addDoc(collection(db, MESSAGES_COLLECTION), {
+    name: payload.name.trim(),
+    email: payload.email.trim(),
+    topic: payload.topic.trim(),
+    message: payload.message.trim(),
+    read: false,
+    createdAt: serverTimestamp(),
+  });
+  return docRef.id;
+}
+
+export async function getMessages(): Promise<ContactMessage[]> {
+  if (!db) return [];
+  const snapshot = await getDocs(collection(db, MESSAGES_COLLECTION));
+  const list: ContactMessage[] = [];
+  snapshot.forEach((d) => {
+    const data = d.data();
+    list.push({
+      id: d.id,
+      name: String(data.name || ""),
+      email: String(data.email || ""),
+      topic: String(data.topic || ""),
+      message: String(data.message || ""),
+      read: Boolean(data.read),
+      createdAt: normalizeTimestamp(data.createdAt),
+    });
+  });
+  return list.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function markMessageRead(id: string, read: boolean): Promise<void> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = doc(db, MESSAGES_COLLECTION, id);
+  await updateDoc(docRef, { read });
+}
+
+export async function deleteMessage(id: string): Promise<void> {
+  if (!db) throw new Error("Firebase Firestore is not configured.");
+  const docRef = doc(db, MESSAGES_COLLECTION, id);
+  await deleteDoc(docRef);
+}
+
+// ---------------------- ANALYTICS ----------------------
+
+function sanitizePathToDocId(path: string): string {
+  const cleaned = path.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+  if (cleaned === "/") return "home";
+  return cleaned
+    .replace(/^\//, "")
+    .replace(/[^a-zA-Z0-9_-]/g, "__")
+    .slice(0, 120);
+}
+
+export async function recordPageView(path: string, isUniqueToday: boolean): Promise<void> {
+  if (!db) return;
+  const now = new Date();
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate()
+  ).padStart(2, "0")}`;
+  const cleanPath = (path.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/").slice(0, 200);
+  const pageDocId = sanitizePathToDocId(cleanPath);
+
+  const dailyRef = doc(db, ANALYTICS_COLLECTION, dateKey);
+  const pageRef = doc(db, PAGE_STATS_COLLECTION, pageDocId);
+
+  try {
+    await Promise.all([
+      setDoc(
+        dailyRef,
+        {
+          date: dateKey,
+          views: increment(1),
+          uniqueVisitors: increment(isUniqueToday ? 1 : 0),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ),
+      setDoc(
+        pageRef,
+        {
+          path: cleanPath,
+          views: increment(1),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ),
+    ]);
+  } catch {
+    // Silently fail so analytics never interrupts user experience
+  }
+}
+
+export async function getAnalyticsSummary(): Promise<{
+  daily: DailyAnalytics[];
+  pages: PageStat[];
+}> {
+  if (!db) return { daily: [], pages: [] };
+
+  const [dailySnap, pagesSnap] = await Promise.all([
+    getDocs(collection(db, ANALYTICS_COLLECTION)),
+    getDocs(collection(db, PAGE_STATS_COLLECTION)),
+  ]);
+
+  const daily: DailyAnalytics[] = [];
+  dailySnap.forEach((d) => {
+    const data = d.data();
+    daily.push({
+      date: String(data.date || d.id),
+      views: Number(data.views || 0),
+      uniqueVisitors: Number(data.uniqueVisitors || 0),
+    });
+  });
+
+  const pages: PageStat[] = [];
+  pagesSnap.forEach((d) => {
+    const data = d.data();
+    pages.push({
+      id: d.id,
+      path: String(data.path || "/"),
+      views: Number(data.views || 0),
+      updatedAt: normalizeTimestamp(data.updatedAt),
+    });
+  });
+
+  daily.sort((a, b) => a.date.localeCompare(b.date));
+  pages.sort((a, b) => b.views - a.views);
+
+  return { daily, pages };
 }
 
 // ---------------------- SEEDING ----------------------

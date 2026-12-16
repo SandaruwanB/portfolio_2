@@ -6,6 +6,7 @@ import Footer from "../../components/Footer";
 import { 
   ArrowLeft, 
   ArrowRight, 
+  ArrowUpRight,
   ExternalLink, 
   GitHub, 
   Check, 
@@ -56,11 +57,9 @@ export default function ProductDetailClient({
   const getPricingBadgeStyle = (pricingType?: string) => {
     switch (pricingType) {
       case "Open Source":
-        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25";
       case "Paid":
-        return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25";
       default:
-        return "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/25";
+        return "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800";
     }
   };
 
@@ -247,19 +246,19 @@ export default function ProductDetailClient({
             {/* LEFT: ARCHITECTURAL HIGHLIGHTS */}
             <div className="lg:col-span-8 space-y-6">
               <ScrollReveal>
-                <div className="p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800/80 shadow-xs">
+                <div className="p-6 sm:p-8 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
                   <h2 className="text-lg font-bold text-zinc-900 dark:text-white mb-6 flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-emerald-500" />
-                    <span>Architectural Features & Technical Specifications</span>
+                    <Layers className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                    <span>Technical Features &amp; Specifications</span>
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {product.features?.map((feat, fIdx) => (
                       <div
                         key={fIdx}
-                        className="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800/60"
+                        className="flex items-start gap-3 p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/70"
                       >
-                        <div className="w-5 h-5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-5 h-5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">
                           <Check className="w-3.5 h-3.5" />
                         </div>
                         <span className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
@@ -275,7 +274,7 @@ export default function ProductDetailClient({
             {/* RIGHT: TECH STACK & SYSTEM SPECS */}
             <div className="lg:col-span-4 space-y-6">
               <ScrollReveal delay={100}>
-                <div className="p-6 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800/80 shadow-xs space-y-6">
+                <div className="p-6 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 space-y-6">
                   <div>
                     <h3 className="text-xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-3">
                       Technology Stack
@@ -308,6 +307,47 @@ export default function ProductDetailClient({
                   </div>
                 </div>
               </ScrollReveal>
+
+              {(product.userGuide?.trim() ||
+                product.privacyPolicy?.trim() ||
+                product.termsAndConditions?.trim()) && (
+                <ScrollReveal delay={140}>
+                  <div className="p-6 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 space-y-3">
+                    <h3 className="text-xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
+                      Documentation &amp; Legal
+                    </h3>
+                    <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                      {product.userGuide?.trim() && (
+                        <Link
+                          href={`/products/${slug}/guide`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>User Guide</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                      {product.privacyPolicy?.trim() && (
+                        <Link
+                          href={`/products/${slug}/privacy`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>Privacy Policy</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                      {product.termsAndConditions?.trim() && (
+                        <Link
+                          href={`/products/${slug}/terms`}
+                          className="py-2.5 flex items-center justify-between text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:text-zinc-500 dark:hover:text-zinc-400 transition-colors group"
+                        >
+                          <span>Terms &amp; Conditions</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              )}
             </div>
 
           </div>
@@ -315,18 +355,18 @@ export default function ProductDetailClient({
           {/* IN-DEPTH ARCHITECTURE & ENGINEERING DOCUMENTATION (MARKDOWN) */}
           {product.content && (
             <ScrollReveal className="mb-16">
-              <div className="p-6 sm:p-10 rounded-3xl bg-white/85 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800/80 shadow-xs">
+              <div className="p-6 sm:p-10 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 mb-8 border-b border-zinc-200 dark:border-zinc-800">
                   <div>
-                    <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest font-semibold mb-1">
-                      Technical Specification & Case Study
+                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1">
+                      Technical Specification &amp; Case Study
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-                      System Architecture & Deep Dive
+                    <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                      System Deep Dive
                     </h2>
                   </div>
                   <div className="text-xs font-mono text-zinc-400">
-                    Markdown Documentation
+                    Documentation
                   </div>
                 </div>
 
@@ -337,18 +377,18 @@ export default function ProductDetailClient({
 
           {/* BOTTOM CONSULTATION CARD */}
           <ScrollReveal>
-            <div className="p-8 sm:p-10 rounded-3xl bg-zinc-900 text-white dark:bg-zinc-900/80 border border-zinc-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="p-7 sm:p-9 rounded-2xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-1 max-w-xl">
-                <h3 className="text-xl font-bold tracking-tight">
-                  Need a customized deployment or architectural consultation?
+                <h3 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                  Need a customized deployment or technical consultation?
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                  Available to adapt this architecture to your infrastructure, connect custom ERP modules, or review high-concurrency bottlenecks.
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Available to adapt this system to your infrastructure, connect custom ERP modules, or review high-concurrency bottlenecks.
                 </p>
               </div>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold bg-white text-zinc-900 hover:bg-zinc-100 transition-colors shrink-0 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 transition-colors shrink-0"
               >
                 <span>Discuss Implementation</span>
                 <ArrowRight className="w-3.5 h-3.5" />

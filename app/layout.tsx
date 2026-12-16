@@ -1,44 +1,91 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import ProjectIdxBackground from "./components/ProjectIdxBackground";
 import ScrollProgressBar from "./components/ScrollProgressBar";
 import NavigationProgressBar from "./components/NavigationProgressBar";
 import Navbar from "./components/Navbar";
+import AnalyticsTracker from "./components/AnalyticsTracker";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sandaruwanbandara.dev"),
-  alternates: {
-    canonical: "/",
+  title: {
+    default: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    template: "%s | Sandaruwan Bandara",
   },
-  title: "Sandaruwan Bandara — Software Architect & Principal Systems Engineer",
-  description: "Architecting high-throughput, fault-tolerant distributed systems, enterprise platforms, and cloud performance.",
+  description:
+    "Sandaruwan Bandara — Software Engineer & Systems Architect building high-throughput backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
   keywords: [
+    "Sandaruwan Bandara",
+    "Software Engineer",
     "Software Architect",
     "Principal Software Engineer",
+    "Full-Stack Systems Engineer",
     "Distributed Systems",
-    "Java",
-    "Node.js",
-    "Microservices",
-    "Enterprise Architecture",
-    "Odoo ERP",
-    "IoT Solutions",
+    "Backend Architecture",
+    "Enterprise ERP",
+    "IoT Systems",
     "Business Process Automation",
-    "High Throughput Backend"
+    "Sri Lanka Software Architect",
   ],
-  authors: [{ name: "Sandaruwan Bandara" }],
+  authors: [{ name: "Sandaruwan Bandara", url: "https://sandaruwanbandara.dev" }],
+  creator: "Sandaruwan Bandara",
+  publisher: "Sandaruwan Bandara",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "Sandaruwan Bandara — Software Architect & Principal Systems Engineer",
-    description: "Architecting high-throughput, fault-tolerant distributed systems, enterprise platforms, and cloud performance.",
+    title: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    description:
+      "Building backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
+    url: "https://sandaruwanbandara.dev",
+    siteName: "Sandaruwan Bandara",
+    locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/images/og-cover.png",
+        width: 1200,
+        height: 630,
+        alt: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sandaruwan Bandara — Software Engineer & Systems Architect",
+    description:
+      "Building backend systems, enterprise ERPs, IoT platforms, and full-stack applications.",
+    images: ["/images/og-cover.png"],
   },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "any" },
     ],
-    apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180" },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
 
@@ -48,16 +95,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark scroll-smooth ${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
                 if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-                  document.documentElement.classList.remove('dark')
+                  document.documentElement.classList.remove('dark');
+                  document.documentElement.style.colorScheme = 'light';
                 } else {
-                  document.documentElement.classList.add('dark')
+                  document.documentElement.classList.add('dark');
+                  document.documentElement.style.colorScheme = 'dark';
                 }
               } catch (_) {}
             `,
@@ -68,6 +122,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 min-h-screen antialiased transition-colors duration-200 relative"
       >
+        <AnalyticsTracker />
         <NavigationProgressBar />
         <ScrollProgressBar />
         <ProjectIdxBackground />

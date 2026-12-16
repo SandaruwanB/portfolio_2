@@ -46,17 +46,16 @@ export function getGoogleDriveFallbackUrl(url?: string): string | null {
 
 /**
  * Normalizes image URLs, automatically converting Google Drive share links
- * into direct embeddable high-resolution CDN URLs.
+ * into direct embeddable CDN URLs with an optional width cap for fast loading.
  */
-export function normalizeImageUrl(url?: string): string {
+export function normalizeImageUrl(url?: string, width = 1400): string {
   if (!url) return "";
   const trimmed = url.trim();
   if (!trimmed) return "";
 
-  // If already an lh3 or direct Google User Content URL without extra params
   const fileId = extractGoogleDriveId(trimmed);
   if (fileId) {
-    return `https://lh3.googleusercontent.com/d/${fileId}`;
+    return `https://lh3.googleusercontent.com/d/${fileId}=w${width}`;
   }
 
   return trimmed;
@@ -65,11 +64,15 @@ export function normalizeImageUrl(url?: string): string {
 /**
  * Reusable image onError handler to gracefully fall back from lh3.googleusercontent.com
  * to drive.google.com/thumbnail if the CDN endpoint is blocked or slow.
+ * Returns true if a fallback URL was applied, false if all fallbacks are exhausted.
  */
-export function handleImageFallback(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+export function handleImageFallback(e: React.SyntheticEvent<HTMLImageElement, Event>): boolean {
   const target = e.currentTarget;
   const driveId = extractGoogleDriveId(target.src);
-  if (driveId && !target.src.includes("drive.google.com/thumbnail")) {
+  if (driveId && target.dataset.triedFallback !== "true" && !target.src.includes("drive.google.com/thumbnail")) {
+    target.dataset.triedFallback = "true";
     target.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+    return true;
   }
+  return false;
 }

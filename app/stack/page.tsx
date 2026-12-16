@@ -75,32 +75,32 @@ const capabilityGroups = [
 
 export default function StackPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#0A0A0A] dark:text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#08090d] dark:text-zinc-100 flex flex-col">
       <main className="flex-1 pt-28 pb-20 sm:pt-36">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">
-              Technology & Tools
+          <div className="max-w-2xl mb-12">
+            <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+              Technology &amp; Tools
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-              Technical Stack & Capabilities
+            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight">
+              Technical Stack
             </h1>
             <p className="mt-3 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              A comprehensive view of the core frameworks, persistence layers, distributed protocols, and DevOps infrastructure I deploy in production.
+              The core runtimes, databases, messaging layers, and infrastructure tools I use in production.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {capabilityGroups.map((group) => (
               <div
                 key={group.code}
-                className="p-6 rounded-2xl bg-white dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between"
+                className="p-6 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col justify-between"
               >
                 <div>
-                  <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 mb-2">
+                  <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-1.5">
                     {group.code}
                   </div>
 
-                  <h2 className="text-base font-bold text-zinc-900 dark:text-white mb-2">
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-white mb-2">
                     {group.category}
                   </h2>
                   <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-5 leading-relaxed">
@@ -109,11 +109,11 @@ export default function StackPage() {
 
                   <div className="space-y-3">
                     {group.technologies.map((tech) => (
-                      <div key={tech.name} className="border-l-2 border-zinc-200 dark:border-zinc-800 pl-3">
-                        <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-200">
+                      <div key={tech.name} className="border-l border-zinc-200 dark:border-zinc-800 pl-3">
+                        <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
                           {tech.name}
                         </div>
-                        <div className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
                           {tech.detail}
                         </div>
                       </div>
@@ -127,7 +127,7 @@ export default function StackPage() {
           <div className="mt-12 text-center">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-emerald-500 transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
               <span>Need specific technical advice or stack recommendation? Contact me</span>
               <span>→</span>

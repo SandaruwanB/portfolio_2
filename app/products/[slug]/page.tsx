@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { defaultProducts } from "../../lib/defaultData";
 import { getAllProductsForBuild, getProductBySlugForBuild } from "../../lib/products-build";
+import { normalizeImageUrl } from "../../lib/imageUtils";
 import ProductDetailClient from "./ProductDetailClient";
 
 export async function generateStaticParams() {
@@ -33,7 +34,8 @@ export async function generateMetadata({
     product.summary ||
     `Production architecture blueprint, technical specifications, and case study for ${product.title}.`;
   const canonicalUrl = `https://sandaruwanbandara.dev/products/${slug}`;
-  const images = product.imageUrl ? [{ url: product.imageUrl }] : [];
+  const ogImage = product.imageUrl ? normalizeImageUrl(product.imageUrl, 1200) : "";
+  const images = ogImage ? [{ url: ogImage }] : [];
 
   return {
     title,
@@ -53,7 +55,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: product.title,
       description,
-      images: product.imageUrl ? [product.imageUrl] : [],
+      images: ogImage ? [ogImage] : [],
     },
   };
 }
@@ -66,24 +68,57 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const initialProduct = await getProductBySlugForBuild(slug);
 
+  const ogImage = initialProduct?.imageUrl
+    ? normalizeImageUrl(initialProduct.imageUrl, 1200)
+    : "https://sandaruwanbandara.dev/images/og-cover.png";
+
   const jsonLd = initialProduct
     ? {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: initialProduct.title,
-        description: initialProduct.summary,
-        applicationCategory: initialProduct.category || "BusinessApplication",
-        operatingSystem: "All",
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        author: {
-          "@type": "Person",
-          name: "Sandaruwan Bandara",
-          url: "https://sandaruwanbandara.dev",
-        },
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            name: initialProduct.title,
+            description: initialProduct.summary,
+            url: `https://sandaruwanbandara.dev/products/${slug}`,
+            image: ogImage,
+            applicationCategory: initialProduct.category || "BusinessApplication",
+            operatingSystem: initialProduct.platform || "All",
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            author: {
+              "@type": "Person",
+              name: "Sandaruwan Bandara",
+              url: "https://sandaruwanbandara.dev",
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: "https://sandaruwanbandara.dev",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Systems",
+                item: "https://sandaruwanbandara.dev/products",
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: initialProduct.title,
+                item: `https://sandaruwanbandara.dev/products/${slug}`,
+              },
+            ],
+          },
+        ],
       }
     : null;
 

@@ -98,8 +98,8 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
 
           {/* ARTICLE HEADER */}
           <header className="space-y-4 mb-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium border border-emerald-500/20">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-medium border border-zinc-200 dark:border-zinc-800">
                 {post.category}
               </span>
               <span className="text-xs font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
@@ -142,7 +142,7 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
           )}
 
           {/* CONTENT BODY */}
-          <div className="p-6 sm:p-10 rounded-2xl bg-white/80 dark:bg-zinc-900/40 backdrop-blur-xs border border-zinc-200 dark:border-zinc-800/80 shadow-xs mb-12">
+          <div className="p-6 sm:p-10 rounded-xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 mb-12">
             <div className="prose prose-zinc dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap font-sans space-y-4">
               {post.content || post.excerpt}
             </div>
@@ -168,20 +168,20 @@ export default function BlogDetailClient({ slug }: { slug: string }) {
 
           {/* BOTTOM CONSULTATION CTA */}
           <ScrollReveal>
-            <div className="p-8 rounded-3xl bg-zinc-900 text-white dark:bg-zinc-900/80 border border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-12">
+            <div className="p-7 sm:p-8 rounded-2xl bg-white dark:bg-[#0d0e13] border border-zinc-200/90 dark:border-zinc-800/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-12">
               <div className="space-y-1 max-w-xl">
-                <h3 className="text-lg font-bold tracking-tight">
-                  Interested in discussing this architecture or case study?
+                <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight">
+                  Want to discuss this topic or a similar system?
                 </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Available for architectural advisory, database bottleneck reviews, and custom systems design.
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  Reach out directly for architectural reviews, database bottleneck audits, or custom systems engineering.
                 </p>
               </div>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-zinc-900 hover:bg-zinc-100 transition-colors shrink-0 shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 transition-colors shrink-0"
               >
-                <span>Discuss Architecture</span>
+                <span>Get in touch</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

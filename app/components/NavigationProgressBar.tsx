@@ -61,7 +61,7 @@ export default function NavigationProgressBar() {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-200 ease-out"
+        className="h-full bg-zinc-900 dark:bg-zinc-200 transition-all duration-200 ease-out"
         style={{
           width: `${progress}%`,
           opacity: progress === 100 ? 0 : 1,

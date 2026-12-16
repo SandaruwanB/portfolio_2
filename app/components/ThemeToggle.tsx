@@ -16,9 +16,11 @@ export default function ThemeToggle() {
     ) {
       setTheme("light");
       document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "light";
     } else {
       setTheme("dark");
       document.documentElement.classList.add("dark");
+      document.documentElement.style.colorScheme = "dark";
     }
   }, []);
 
@@ -27,10 +29,12 @@ export default function ThemeToggle() {
       setTheme("light");
       localStorage.theme = "light";
       document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "light";
     } else {
       setTheme("dark");
       localStorage.theme = "dark";
       document.documentElement.classList.add("dark");
+      document.documentElement.style.colorScheme = "dark";
     }
   };
 
