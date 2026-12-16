@@ -8,33 +8,9 @@ import { ArrowLeft, Copy, Check } from "../../../components/Icons";
 import { Product } from "../../../lib/types";
 import { defaultProducts } from "../../../lib/defaultData";
 import { subscribeToProducts } from "../../../lib/firestoreService";
+import { PRODUCT_DOC_META, ProductDocType } from "../../../lib/productDocs";
 
-export type ProductDocType = "privacy" | "terms" | "guide";
-
-export const DOC_META: Record<
-  ProductDocType,
-  {
-    title: string;
-    field: "privacyPolicy" | "termsAndConditions" | "userGuide";
-    subtitle: string;
-  }
-> = {
-  guide: {
-    title: "User Guide",
-    field: "userGuide",
-    subtitle: "Setup instructions, usage guidelines, and documentation.",
-  },
-  privacy: {
-    title: "Privacy Policy",
-    field: "privacyPolicy",
-    subtitle: "How data is collected, processed, and protected.",
-  },
-  terms: {
-    title: "Terms & Conditions",
-    field: "termsAndConditions",
-    subtitle: "Terms of service, licensing, and usage conditions.",
-  },
-};
+export type { ProductDocType };
 
 export default function ProductDocClient({
   slug,
@@ -68,12 +44,12 @@ export default function ProductDocClient({
     return () => unsubscribe();
   }, [slug]);
 
-  const meta = DOC_META[docType];
+  const meta = PRODUCT_DOC_META[docType];
   const markdownContent = product ? product[meta.field] : undefined;
 
   const availableDocs: ProductDocType[] = product
     ? (["guide", "privacy", "terms"] as ProductDocType[]).filter((t) =>
-        Boolean(product[DOC_META[t].field]?.trim())
+        Boolean(product[PRODUCT_DOC_META[t].field]?.trim())
       )
     : [];
 
@@ -171,7 +147,7 @@ export default function ProductDocClient({
                           : "bg-white dark:bg-[#0d0e13] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                       }`}
                     >
-                      {DOC_META[t].title}
+                      {PRODUCT_DOC_META[t].title}
                     </Link>
                   );
                 })}
